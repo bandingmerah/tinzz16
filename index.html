@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login & Banding WhatsApp</title>
+    <link rel="stylesheet" href=""
+        integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #0a192f;
+            color: #ccd6f6;
+            display: flex;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            /* Mencegah scrollbar horizontal dan vertikal */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Gaya untuk tombol toggle sidebar */
+        #sidebar-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background-color: #233554;
+            color: #ccd6f6;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 101;
+            /* Pastikan tombol di atas sidebar */
+            display: none;
+            /* Sembunyikan tombol toggle awalnya */
+        }
+
+        /* Gaya untuk sidebar */
+        #sidebar {
+            width: 250px;
+            background-color: #112240;
+            padding: 20px;
+            position: fixed;
+            top: 0;
+            left: -250px;
+            /* Sembunyikan sidebar di luar layar */
+            height: 100%;
+            flex-direction: column;
+            align-items: flex-start;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+            /* Pastikan sidebar di atas konten lain */
+            overflow-y: auto;
+            /* Tambahkan scroll jika konten terlalu panjang */
+            transition: left 0.3s ease;
+            /* Efek slide-in/slide-out */
+        }
+
+        #sidebar.open {
+            left: 0;
+            /* Tampilkan sidebar saat kelas "open" ditambahkan */
+        }
+
+        #sidebar h2 {
+            color: #64ffda;
+            margin-bottom: 20px;
+        }
+
+        #sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            width: 100%;
+        }
+
+        #sidebar li {
+            margin-bottom: 10px;
+        }
+
+        #sidebar a {
+            color: #ccd6f6;
+            text-decoration: none;
+            display: block;
+            padding: 10px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #sidebar a:hover {
+            background-color: #233554;
+        }
+
+        /* Gaya untuk konten utama */
+        #main-content {
+            flex: 1;
+            padding: 20px;
+            margin-left: 0;
+            /* Tidak ada margin default */
+            overflow-y: auto;
+            /* Tambahkan scroll jika konten terlalu panjang */
+            transition: margin-left 0.3s ease;
+            /* Efek slide-in/slide-out */
+        }
+
+        #main-content.open {
+            margin-left: 250px;
+            /* Lebar sidebar saat sidebar terbuka */
+        }
+
+        /* Gaya untuk container */
+        .container {
+            background-color: #172a45;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            margin: 20px auto;
+            /* Pusatkan container */
+        }
+
+        h2 {
+            color: #64ffda;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #233554;
+            color: #ccd6f6;
+        }
+
+        /* Gaya untuk tombol */
+        .button-container {
+            display: flex;
+            /* Menggunakan flexbox untuk mensejajarkan tombol */
+            justify-content: center;
+            /* Pusatkan tombol secara horizontal */
+            gap: 10px;
+            /* Jarak antara tombol */
+            margin-bottom: 20px;
+            /* Tambahkan margin bawah */
+        }
+
+        button {
+            background: linear-gradient(to right, #64ffda, #5e72eb);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            flex: 1;
+            /* Membuat tombol mengisi ruang yang tersedia secara merata */
+        }
+
+        button:hover {
+            background: linear-gradient(to right, #5e72eb, #64ffda);
+        }
+
+        /* Gaya untuk pesan */
+        #message {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .success {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .error {
+            background-color: #F44336;
+            color: white;
+        }
+
+        /* Sembunyikan form register awalnya */
+        #register-container {
+            display: none;
+        }
+
+        /* Tampilkan tombol daftar */
+        #register-button {
+            display: block;
+        }
+
+        /* Sembunyikan container banding awalnya */
+        #banding-container {
+            display: none;
+        }
+
+        /* Sembunyikan tampilan profil dan riwayat banding awalnya */
+        #profile-container,
+        #history-container {
+            display: none;
+        }
+
+        /* Media queries untuk responsif */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+                /* Tumpuk sidebar dan konten di layar kecil */
+            }
+
+            #sidebar {
+                position: fixed;
+                /* Sidebar tetap fixed */
+                top: 0;
+                left: -250px;
+                /* Sembunyikan sidebar di luar layar */
+                width: 250px;
+                height: 100%;
+                box-shadow: 2px 0 5px rgba(0, 0, 0, 0.3);
+                display: none;
+                /* Sembunyikan sidebar di layar kecil */
+            }
+
+            #sidebar.open {
+                display: flex;
+                /* Tampilkan sidebar saat kelas "open" ditambahkan */
+            }
+
+            #main-content {
+                margin-left: 0;
+                /* Tidak ada margin di layar kecil */
+            }
+
+            #main-content.open {
+                margin-left: 250px;
+                /* Lebar sidebar saat sidebar terbuka */
+            }
+
+            #sidebar-toggle {
+                display: block;
+                /* Tampilkan tombol toggle di layar kecil */
+            }
+        }
+
+        /* Gaya untuk menonaktifkan tautan */
+        .disabled-link {
+            pointer-events: none;
+            color: #666;
+            /* Warna abu-abu untuk tautan yang dinonaktifkan */
+        }
+    </style>
+</head>
+
+<body>
+    <button id="sidebar-toggle"><i class="fas fa-bars"></i></button>
+    <div id="sidebar">
+        <h2><i class="fas fa-chart-bar"></i> R PANEL</h2>
+        <ul>
+            <li><a href="#" onclick="return false;" class="sidebar-link" data-target="dashboard"><i
+                        class="fas fa-home"></i> Dashboard</a></li>
+            <li><a href="#" onclick="return false;" class="sidebar-link" data-target="profile"><i
+                        class="fas fa-user"></i> Profile</a></li>
+            <li><a href="#" onclick="return false;" class="sidebar-link" data-target="history"><i
+                        class="fas fa-folder"></i> Riwayat Banding</a></li>
+            <li><a href="#" onclick="return false;" class="sidebar-link" data-target="logout"><i
+                        class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </div>
+    <div id="main-content">
+        <div id="login-container" class="container">
+            <h2>LOGIN</h2>
+            <div class="input-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Username">
+            </div>
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Password">
+            </div>
+            <div class="button-container">
+                <button onclick="login()">Masuk</button>
+                <button id="register-button" onclick="showRegister()">Daftar</button>
+            </div>
+            <div id="message"></div>
+            <!-- Tempat untuk menampilkan pesan -->
+        </div>
+        <div id="register-container" class="container">
+            <h2>DAFTAR</h2>
+            <div class="input-group">
+                <label for="newUsername">Username (maks. 5 karakter)</label>
+                <input type="text" id="newUsername" name="newUsername" placeholder="Username" maxlength="5">
+            </div>
+            <div class="input-group">
+                <label for="newPassword">Password (minimal 5 karakter)</label>
+                <input type="password" id="newPassword" name="newPassword" placeholder="Password" minlength="5">
+            </div>
+            <div class="input-group">
+                <label for="newTelegramUsername">Username Telegram (contoh: @kerasakit6)</label>
+                <input type="text" id="newTelegramUsername" name="newTelegramUsername" placeholder="@username">
+            </div>
+            <button onclick="register()">Daftar</button>
+            <button onclick="showLogin()">Kembali ke Login</button>
+            <div id="message"></div>
+            <!-- Tempat untuk menampilkan pesan -->
+        </div>
+        <div id="banding-container" class="container">
+            <h2>Kirim Banding WhatsApp</h2>
+            <div class="input-group">
+                <input type="text" id="nomor_wa" name="nomor_wa" placeholder="Nomor WhatsApp (contoh: 628xxxx)">
+            </div>
+            <button onclick="kirimBanding()">Kirim Banding</button>
+            <div id="message"></div>
+            <!-- Tempat untuk menampilkan pesan -->
+        </div>
+        <div id="profile-container" class="container">
+            <h2>Profil</h2>
+            <p>Ini adalah halaman profil.</p>
+        </div>
+        <div id="history-container" class="container">
+            <h2>Riwayat Banding</h2>
+            <p>Ini adalah halaman riwayat banding.</p>
+        </div>
+    </div>
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const sidebarLinks = document.querySelectorAll('.sidebar-link');
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+            mainContent.classList.toggle('open');
+        });
+
+        function login() {
+            var username = document.getElementById('username').value;
+            var password = document.getElementById('password').value;
+            // Ambil data pengguna dari localStorage
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            // Cari pengguna dalam daftar
+            const user = users.find(u => u.username === username && u.password === password);
+            if (user) {
+                // Jika pengguna ditemukan, simpan status login
+                localStorage.setItem('isLoggedIn', 'true');
+                // Periksa apakah pengguna adalah admin
+                if (username === 'admin') {
+                    localStorage.setItem('isAdmin', 'true');
+                } else {
+                    localStorage.setItem('isAdmin', 'false');
+                }
+                showMessage('Login berhasil!', 'success', 'login-container');
+                enableSidebarLinks(); // Aktifkan tautan sidebar setelah login
+                // Tampilkan dashboard setelah login
+                showDashboard();
+            } else {
+                showMessage('Login gagal. Periksa username dan password Anda.', 'error', 'login-container');
+            }
+        }
+
+        function register() {
+            var newUsername = document.getElementById('newUsername').value;
+            var newPassword = document.getElementById('newPassword').value;
+            var newTelegramUsername = document.getElementById('newTelegramUsername').value;
+
+            // Validasi input (pastikan semua kolom diisi)
+            if (!newUsername || !newPassword || !newTelegramUsername) {
+                showMessage('Semua kolom harus diisi.', 'error', 'register-container');
+                return;
+            }
+
+            // Validasi panjang username (maksimal 5 karakter)
+            if (newUsername.length > 5) {
+                showMessage('Username maksimal 5 karakter.', 'error', 'register-container');
+                return;
+            }
+
+            // Validasi panjang password (minimal 5 karakter)
+            if (newPassword.length < 5) {
+                showMessage('Password minimal 5 karakter.', 'error', 'register-container');
+                return;
+            }
+
+            // Validasi format username Telegram
+            const telegramUsernameRegex = /^@([a-zA-Z0-9_]+)$/;
+            if (!telegramUsernameRegex.test(newTelegramUsername)) {
+                showMessage('Format username Telegram tidak valid. Contoh: @username', 'error',
+                    'register-container');
+                return;
+            }
+
+            // Ambil data pengguna dari localStorage
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+
+            // Periksa apakah username sudah ada
+            if (users.find(u => u.username === newUsername)) {
+                showMessage('Username sudah terdaftar. Silakan gunakan username lain.', 'error',
+                    'register-container');
+                return;
+            }
+
+            // Tambahkan pengguna baru ke daftar
+            users.push({
+                username: newUsername,
+                password: newPassword,
+                telegramUsername: newTelegramUsername
+            });
+
+            // Simpan data pengguna ke localStorage
+            localStorage.setItem('users', JSON.stringify(users));
+            showMessage('Pendaftaran berhasil. Silakan login.', 'success', 'register-container');
+            showLogin();
+        }
+
+        function kirimBanding() {
+            var nomor_wa = document.getElementById('nomor_wa').value;
+            showMessage('Banding dikirim untuk nomor: ' + nomor_wa, 'success', 'banding-container');
+        }
+
+        function logout() {
+            // Hapus status login dari localStorage
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('isAdmin');
+            disableSidebarLinks(); // Menonaktifkan tautan sidebar saat logout
+            // Tampilkan tampilan login setelah logout
+            showLoginContainer();
+        }
+
+        function showBandingContainer() {
+            hideAllContainers();
+            document.getElementById('banding-container').style.display = 'block';
+        }
+
+        function showProfile() {
+            hideAllContainers();
+            document.getElementById('profile-container').style.display = 'block';
+        }
+
+        function showHistory() {
+            hideAllContainers();
+            document.getElementById('history-container').style.display = 'block';
+        }
+
+        function showDashboard() {
+            hideAllContainers();
+            document.getElementById('banding-container').style.display = 'block';
+        }
+
+        function hideAllContainers() {
+            document.getElementById('login-container').style.display = 'none';
+            document.getElementById('register-container').style.display = 'none';
+            document.getElementById('banding-container').style.display = 'none';
+            document.getElementById('profile-container').style.display = 'none';
+            document.getElementById('history-container').style.display = 'none';
+        }
+
+        function showLoginContainer() {
+            hideAllContainers();
+            document.getElementById('login-container').style.display = 'block';
+        }
+
+        function showRegister() {
+            hideAllContainers();
+            document.getElementById('register-container').style.display = 'block';
+        }
+
+        function showLogin() {
+            hideAllContainers();
+            document.getElementById('login-container').style.display = 'block';
+        }
+        // Fungsi untuk menampilkan pesan
+        function showMessage(message, type, containerId) {
+            var messageDiv = document.querySelector(`#${containerId} #message`);
+            messageDiv.textContent = message;
+            messageDiv.className = ''; // Reset class
+            messageDiv.classList.add('message', type);
+        }
+
+        // Fungsi untuk menonaktifkan tautan sidebar
+        function disableSidebarLinks() {
+            sidebarLinks.forEach(link => {
+                link.classList.add('disabled-link');
+                link.onclick = function (event) {
+                    event.preventDefault();
+                    return false; // Tambahkan return false untuk memastikan tautan benar-benar dinonaktifkan
+                };
+            });
+            // Sembunyikan tombol toggle
+            document.getElementById('sidebar-toggle').style.display = 'none';
+        }
+
+        // Fungsi untuk mengaktifkan tautan sidebar
+        function enableSidebarLinks() {
+            sidebarLinks.forEach(link => {
+                link.classList.remove('disabled-link');
+                link.onclick = function (event) {
+                    handleSidebarClick(event, link.dataset.target);
+                }; // Tambahkan fungsi onclick yang sesuai
+            });
+            // Tampilkan tombol toggle
+            document.getElementById('sidebar-toggle').style.display = 'block';
+        }
+
+        // Fungsi untuk menangani klik sidebar
+        function handleSidebarClick(event, target) {
+            event.preventDefault();
+            switch (target) {
+                case 'dashboard':
+                    showDashboard();
+                    break;
+                case 'profile':
+                    showProfile();
+                    break;
+                case 'history':
+                    showHistory();
+                    break;
+                case 'logout':
+                    logout();
+                    break;
+            }
+        }
+
+        // Periksa status login saat halaman dimuat
+        window.onload = function () {
+            if (localStorage.getItem('isLoggedIn') === 'true') {
+                enableSidebarLinks(); // Aktifkan tautan jika sudah login
+                // Tampilkan dashboard jika sudah login
+                showDashboard();
+            } else {
+                disableSidebarLinks(); // Menonaktifkan tautan jika belum login
+                // Tampilkan tampilan login jika belum login
+                showLoginContainer();
+            }
+        };
+
+        // Tambahkan akun admin default jika belum ada
+        if (!JSON.parse(localStorage.getItem('users') || '[]').find(u => u.username === 'admin')) {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            users.push({
+                username: 'admin',
+                password: 'adminpassword'
+            });
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        // Menonaktifkan tautan sidebar saat halaman pertama kali dimuat
+        disableSidebarLinks();
+    </script>
+</body>
+
+</html>
